@@ -1,0 +1,100 @@
+﻿@model IEnumerable<NixCore.Models.Lancamento>
+
+@{
+    ViewData["Title"] = "Lançamentos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Lançamentos</h2>
+        <p class="text-muted">Acompanhe suas entradas e saídas financeiras.</p>
+    </div>
+
+    <a asp-action="Criar" class="btn btn-primary">
+        + Novo lançamento
+    </a>
+</div>
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Sucesso"]
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Categoria</th>
+                        <th>Tipo</th>
+                        <th>Data</th>
+                        <th>Valor</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var lancamento in Model)
+                        {
+                            <tr>
+                                <td>@lancamento.Descricao</td>
+                                <td>
+                                    @(lancamento.Categoria?.Nome ?? "Sem categoria")
+                                </td>
+                                <td>
+                                    @if (lancamento.Tipo == "Entrada")
+                                    {
+                                        <span class="badge bg-success">Entrada</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Saída</span>
+                                    }
+                                </td>
+                                <td>@lancamento.Data.ToString("dd/MM/yyyy")</td>
+                                <td class="fw-semibold">
+                                    @lancamento.Valor.ToString("C2", new System.Globalization.CultureInfo("pt-BR"))
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="Editar"
+                                       asp-route-id="@lancamento.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Editar
+                                    </a>
+
+                                    <form asp-action="Excluir"
+                                          asp-route-id="@lancamento.Id"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Deseja realmente excluir este lançamento?');">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger">
+                                            Excluir
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                Nenhum lançamento cadastrado.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

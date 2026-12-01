@@ -1,0 +1,138 @@
+﻿@model NixCore.ViewModels.ResumoFinanceiroViewModel
+
+@{
+    ViewData["Title"] = "Painel Financeiro";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h2>Painel Financeiro</h2>
+        <p class="text-muted">
+            Acompanhe suas receitas, despesas e evolução financeira.
+        </p>
+    </div>
+
+    <!-- Resumo financeiro -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Receitas do mês</h6>
+                    <h3 class="text-success">
+                        @Model.TotalReceitas.ToString("C2")
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Despesas do mês</h6>
+                    <h3 class="text-danger">
+                        @Model.TotalDespesas.ToString("C2")
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Saldo do mês</h6>
+                    <h3 class="@(Model.Saldo >= 0 ? "text-success" : "text-danger")">
+                        @Model.Saldo.ToString("C2")
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Gráfico mensal -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            <h5 class="mb-3">Evolução financeira mensal</h5>
+
+            <div style="height: 350px;">
+                <canvas id="graficoFinanceiro"></canvas>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const meses = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(Model.Meses)
+            );
+
+        const receitas = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(Model.ReceitasPorMes)
+            );
+
+        const despesas = @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(Model.DespesasPorMes)
+            );
+
+        const contexto = document
+        .getElementById('graficoFinanceiro')
+        .getContext('2d');
+
+        new Chart(contexto, {
+            type: 'bar',
+
+            data: {
+                labels: meses,
+
+                datasets: [
+                    {
+                        label: 'Receitas',
+                        data: receitas,
+                        backgroundColor: '#198754',
+                        borderRadius: 5
+                    },
+                    {
+                        label: 'Despesas',
+                        data: despesas,
+                        backgroundColor: '#dc3545',
+                        borderRadius: 5
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(valor) {
+                                return valor.toLocaleString('pt-BR', {
+                                    style: 'currency',
+                                    currency: 'BRL'
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}
