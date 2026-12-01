@@ -1,0 +1,22 @@
+
+# Compilação
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Banco de dados SQLite local
+App_Data/*.db
+App_Data/*.db-shm
+App_Data/*.db-wal
+
+# Configurações locais
+appsettings.Development.json
+secrets.json
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
